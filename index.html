@@ -38,6 +38,10 @@ h1:focus{outline:none}
 .facts li{padding-left:24px;position:relative}
 .facts li::before{content:"";position:absolute;left:4px;top:6px;width:6px;height:10px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(42deg)}
 
+#lock label{font-weight:600}
+#lock input{width:100%;max-width:280px;min-height:48px;padding:0 14px;border:1px solid var(--edge);border-radius:8px;background:#fff;color:inherit;font:inherit;text-align:center}
+#lock .button{width:100%;max-width:280px}
+
 /* loader */
 .load{width:100%;max-width:440px;margin:0 auto}
 .load header{display:flex;gap:16px;justify-content:space-between;align-items:baseline}
@@ -130,6 +134,12 @@ dialog[open]{display:grid;grid-template-rows:minmax(0,1fr)}
       <p>Upload .ai files and get PDFs that open in CorelDRAW looking the same.</p>
     </div>
     <div class="card drop empty" id="drop">
+      <form class="ask" id="lock" hidden>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required aria-describedby="lockError">
+        <p id="lockError" class="error" role="alert" hidden></p>
+        <button class="button" id="open" type="submit">Open</button>
+      </form>
       <div class="ask" id="idle">
         <p id="error" class="error" role="alert" hidden></p>
         <button class="button" id="choose" type="button">Choose .ai files</button>
@@ -199,7 +209,7 @@ dialog[open]{display:grid;grid-template-rows:minmax(0,1fr)}
 <dialog id="large" aria-label="Page, larger"><div class="pan" id="pan"><img id="largeImage" alt=""></div><button class="button plain" id="close" type="button">Close</button></dialog>
 <script src="config.js"></script>
 <script>
-const API = (window.CONVERTER_URL || ".").replace(/\/*$/, "/"), KEY = window.CONVERTER_KEY ? {"x-api-key": window.CONVERTER_KEY} : {};
+const API = (window.CONVERTER_URL || ".").replace(/\/*$/, "/"), KEY = {};
 const $ = id => document.getElementById(id);
 const mb = n => n < 1e6 ? Math.ceil(n / 1e3) + "\u00a0KB" : (n / 1e6).toFixed(1) + "\u00a0MB";
 const many = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
@@ -247,6 +257,40 @@ function problem(status, body) {
   return body?.detail || (status === 429 ? "The converter is busy. Try again in a minute." : "The converter stopped working. Try again.");
 }
 
+// The password is checked by api/open.js on the website's server, which then gives the converter's key.
+let locked = !!window.CONVERTER_LOCKED;
+const saved = {     // a browser may refuse to remember anything
+  get() { try { return localStorage.getItem("password"); } catch { return null; } },
+  set(value) { try { value ? localStorage.setItem("password", value) : localStorage.removeItem("password"); } catch {} },
+};
+
+function showLock(error) {
+  locked = true;
+  $("lock").hidden = false; $("idle").hidden = true; $("drop").classList.remove("empty");
+  $("lockError").textContent = error || ""; $("lockError").hidden = !error;
+}
+
+async function unlock(password) {
+  $("open").disabled = true;
+  let error;
+  try {
+    const response = await fetch("api/open", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({password})});
+    const body = await response.json().catch(() => ({}));
+    if (response.ok && body.key) {
+      KEY["x-api-key"] = body.key; locked = false; saved.set(password);
+      $("lock").hidden = true; $("idle").hidden = false; $("drop").classList.add("empty"); $("password").value = "";
+    } else {
+      if (response.status === 401) saved.set(null);
+      error = body.detail || "The password could not be checked. Try again.";
+    }
+  } catch { error = "The password could not be checked. Check your internet connection, then try again."; }
+  $("open").disabled = false;
+  if (error) { showLock(error); $("password").select(); } else $("choose").focus({preventScroll: true});
+}
+
+$("lock").onsubmit = e => { e.preventDefault(); unlock($("password").value); };
+if (locked) { showLock(); if (saved.get()) unlock(saved.get()); }
+
 const call = (path, options = {}) => fetch(API + path, {...options, headers: {...options.headers, ...KEY}});
 
 function convertOne(file) {
@@ -288,6 +332,7 @@ function convertOne(file) {
 }
 
 async function send(list) {
+  if (locked) return;
   const files = [...list].slice(0, 40);
   if (!files.length || working) return;
   working = true; results = [];

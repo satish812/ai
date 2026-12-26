@@ -1,12 +1,11 @@
-// Vercel runs this. It writes the converter's address and key, set in Vercel, into the page's config.js.
+// Vercel runs this. It puts the page and the converter's address in dist/. The password and the
+// converter's key stay on Vercel: api/open.js uses them.
 const fs = require("fs");
-
-// Forgive easy paste mistakes: spaces around the value, or the whole "AI2COREL_KEY=..." line.
-const clean = (value) => (value || "").trim().replace(/^[A-Z0-9_]+=/, "").trim();
+const {clean} = require("./settings");
 const url = clean(process.env.CONVERTER_URL);
-const key = clean(process.env.CONVERTER_KEY || process.env.AI2COREL_KEY); // either name works
 
-const missing = [!url && "CONVERTER_URL", !key && "CONVERTER_KEY"].filter(Boolean);
+const missing = [!url && "CONVERTER_URL", !clean(process.env.CONVERTER_KEY || process.env.AI2COREL_KEY) && "AI2COREL_KEY",
+  !clean(process.env.SITE_PASSWORD) && "SITE_PASSWORD"].filter(Boolean);
 if (missing.length) {
   console.error("Missing in Vercel: " + missing.join(" and "));
   console.error("Add it in Settings > Environment Variables, tick the Production box, then redeploy.");
@@ -18,6 +17,5 @@ if (!/^https:\/\//.test(url)) {
 }
 fs.mkdirSync("dist", {recursive: true});
 fs.copyFileSync("index.html", "dist/index.html");
-fs.writeFileSync("dist/config.js",
-  `window.CONVERTER_URL = ${JSON.stringify(url)};\nwindow.CONVERTER_KEY = ${JSON.stringify(key)};\n`);
+fs.writeFileSync("dist/config.js", `window.CONVERTER_URL = ${JSON.stringify(url)};\nwindow.CONVERTER_LOCKED = true;\n`);
 console.log("The website is in dist/. Converter: " + url);
