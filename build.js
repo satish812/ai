@@ -4,7 +4,7 @@ const fs = require("fs");
 // Forgive easy paste mistakes: spaces around the value, or the whole "AI2COREL_KEY=..." line.
 const clean = (value) => (value || "").trim().replace(/^[A-Z0-9_]+=/, "").trim();
 const url = clean(process.env.CONVERTER_URL);
-const key = clean(process.env.CONVERTER_KEY);
+const key = clean(process.env.CONVERTER_KEY || process.env.AI2COREL_KEY); // either name works
 
 const missing = [!url && "CONVERTER_URL", !key && "CONVERTER_KEY"].filter(Boolean);
 if (missing.length) {
