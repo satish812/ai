@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Illustrator to CorelDRAW</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5fd0'/%3E%3Cpath d='M9 16h13m-5-6 6 6-6 6' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1d2330;--soft:#5d6675;--line:#dfe3e8;--edge:#b9c3d1;--blue:#1f5fd0;--blue-dark:#184da9;--tint:#eef3fd;--red:#b42318;--green:#1b7a43}
+*{box-sizing:border-box;scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,"Nirmala UI",sans-serif}
+button{font:inherit;color:inherit}
+main{max-width:1080px;margin:0 auto;padding:56px 24px 64px}
+h1,h2,p{margin:0}
+h1,h2{line-height:1.25;font-weight:600;text-wrap:balance}
+h1{font-size:32px}h2{font-size:19px}
+.small{font-size:14px;color:var(--soft)}
+.away{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1:focus{outline:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:1px solid var(--blue);border-radius:8px;background:var(--blue);color:#fff;font-weight:600;line-height:1.2;text-decoration:none;text-align:center;cursor:pointer}
+.button:hover{background:var(--blue-dark);border-color:var(--blue-dark)}
+.button:disabled{opacity:.6;cursor:wait}
+.button.plain{background:var(--card);color:var(--blue);border-color:var(--edge)}.button.plain:hover{background:var(--tint);border-color:var(--blue)}
+.error{color:var(--red)}
+
+/* upload */
+#start{max-width:680px;margin:0 auto}
+.intro{text-align:center;margin-bottom:28px}.intro p{color:var(--soft);margin-top:8px;font-size:17px}
+.drop{min-height:290px;display:grid;align-content:center;padding:36px 28px}
+.drop.empty{border:2px dashed var(--edge)}.drop.over{border-color:var(--blue);background:var(--tint)}
+.ask{display:grid;gap:14px;justify-items:center;text-align:center}
+.ask .error{max-width:52ch;white-space:pre-line;overflow-wrap:anywhere}
+.facts{margin:20px auto 0;padding:0;list-style:none;display:grid;gap:6px;justify-content:center;color:var(--soft);font-size:15px}
+.facts li{padding-left:24px;position:relative}
+.facts li::before{content:"";position:absolute;left:4px;top:6px;width:6px;height:10px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(42deg)}
+
+/* loader */
+.load{width:100%;max-width:440px;margin:0 auto}
+.load header{display:flex;gap:16px;justify-content:space-between;align-items:baseline}
+.load h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.load header p{white-space:nowrap}
+.bar{height:8px;margin:14px 0 20px;border-radius:4px;background:#e6eaf0;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:4px;background:var(--blue);transform-origin:left;transform:scaleX(0);transition:transform .5s ease-out}
+.steps{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
+.steps li{display:flex;align-items:center;gap:12px;margin:0;padding:0;color:var(--soft)}
+.steps li span:last-child{margin-left:auto;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.steps i{flex:0 0 20px;height:20px;border:2px solid var(--edge);border-radius:50%;position:relative}
+.steps .now{color:var(--text);font-weight:600}.steps .now i{border-color:var(--blue)}
+.steps .now i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--blue)}
+.steps .past{color:var(--text)}.steps .past i{border-color:var(--green);background:var(--green)}
+.steps .past i::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.link{min-height:44px;padding:0 4px;margin-left:-4px;border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer}.link:hover{text-decoration:underline}
+
+/* result */
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:24px}
+.head>div{min-width:0;flex:1 1 380px}.head h1{overflow-wrap:anywhere;font-size:26px}
+.files{margin:0 0 24px;padding:8px;list-style:none;max-height:276px;overflow-y:auto}
+.files li>*{display:flex;gap:14px;align-items:center;width:100%;min-height:56px;padding:6px 10px;border:0;border-radius:6px;background:none;text-align:left}
+.files button{cursor:pointer}.files button:hover{background:#f4f6f9}.files button[aria-current=true]{background:var(--tint)}
+.files img,.files i{flex:0 0 52px;width:52px;height:40px;object-fit:contain}
+.files strong{display:block;font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:24px;align-items:start}
+.grid+.grid{margin-top:24px}
+.grid .card{padding:24px}
+.modes{display:flex;width:max-content;margin:0 auto 16px;padding:3px;border-radius:8px;background:#eceff3}
+.modes button{min-height:36px;padding:0 16px;border:0;border-radius:6px;background:none;color:var(--soft);font-size:15px;cursor:pointer}
+.modes button[aria-pressed=true]{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(29,35,48,.18)}
+.view{margin:0;display:grid;justify-items:center}
+.stage{position:relative;line-height:0;border:1px solid var(--line);background:#fff;touch-action:pan-y pinch-zoom;user-select:none}
+.stage img{display:block;max-width:100%;max-height:56vh;width:auto;height:auto;-webkit-user-drag:none}
+#before{position:absolute;inset:0;width:100%;height:100%;max-height:none;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.stage .open{position:absolute;inset:0;border:0;padding:0;background:none;cursor:zoom-in}
+#slide{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.cut{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;margin-left:-1px;background:var(--blue);pointer-events:none}
+.cut::after{content:"";position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px;border-radius:50%;border:2px solid var(--blue);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f5fd0' stroke-width='2.2'%3E%3Cpath d='m9 7-5 5 5 5m6-10 5 5-5 5'/%3E%3C/svg%3E") center/22px no-repeat}
+#slide:focus-visible+.cut::after{outline:3px solid var(--blue);outline-offset:2px}
+.tag{position:absolute;bottom:8px;padding:3px 8px;border-radius:4px;background:rgba(29,35,48,.82);color:#fff;font-size:13px;line-height:1.4;pointer-events:none}
+.view figcaption{margin-top:10px;text-align:center}
+.strip{position:relative;margin-top:12px}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding:4px;margin:0;list-style:none;cursor:grab}
+.strip.left .thumbs{mask-image:linear-gradient(90deg,transparent,#000 64px)}
+.strip.right .thumbs{mask-image:linear-gradient(270deg,transparent,#000 64px)}
+.strip.left.right .thumbs{mask-image:linear-gradient(90deg,transparent,#000 64px calc(100% - 64px),transparent)}
+.thumbs li{flex:0 0 auto}
+.thumbs button{display:block;padding:4px 4px 2px;border:2px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;min-width:48px;color:var(--soft);font-size:13px;line-height:1.6}
+.thumbs img{display:block;height:64px;width:auto;max-width:130px;object-fit:contain;margin:0 auto;-webkit-user-drag:none}
+.thumbs button:hover{border-color:#9db4dd}.thumbs button[aria-current=true]{border-color:var(--blue);color:var(--text);font-weight:600}
+.arrow{position:absolute;top:50%;z-index:1;width:36px;height:36px;margin-top:-18px;padding:0;border:1px solid var(--edge);border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f5fd0' stroke-width='2.4'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/20px no-repeat;cursor:pointer;display:none}
+.arrow:hover{background-color:var(--tint);border-color:var(--blue)}
+.arrow.back{left:-6px;transform:scaleX(-1)}.arrow.on{right:-6px}
+.strip.left .back,.strip.right .on{display:block}
+.get{display:grid;gap:24px}.get>div{display:grid;gap:12px}
+.get>div+div{border-top:1px solid var(--line);padding-top:24px}
+.get .button{width:100%;padding:0 12px}
+.get p{overflow-wrap:anywhere}
+.notes{list-style:none;margin:8px 0 0;padding:0}
+.notes li{padding:16px 0;border-top:1px solid var(--line)}.notes li:first-child{border-top:0}.notes li:last-child{padding-bottom:0}
+.notes strong{display:block;font-weight:600}.notes span{color:var(--soft)}
+.notes .fix strong{color:var(--red)}.notes .ok strong{color:var(--green)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:14px;color:var(--soft)}
+.jump button{min-width:34px;min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--blue);font-weight:600;cursor:pointer}
+.jump button:hover{background:var(--tint);border-color:var(--blue)}
+.how{margin:14px 0 0;padding-left:20px}.how li{margin-bottom:10px;padding-left:4px}.how li:last-child{margin-bottom:0}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#2a303b}
+dialog[open]{display:grid;grid-template-rows:minmax(0,1fr)}
+.pan{overflow:auto;display:grid;cursor:grab}.pan img{margin:auto;display:block;-webkit-user-drag:none}
+#close{position:fixed;top:16px;right:16px}
+
+@media (max-width:820px){
+  main{padding:32px 16px 48px}h1{font-size:26px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:16px}.grid+.grid{margin-top:16px}.grid .card{padding:18px}
+  .drop{min-height:250px;padding:28px 20px}
+  .head .button,.ask .button{width:100%}.stage img{max-height:50vh}
+  .modes{width:100%}.modes button{flex:1;padding:0 6px;min-height:44px}
+  .jump button{min-width:44px;min-height:44px}.facts{justify-content:start}
+}
+@media (hover:none){.strip .arrow{display:none!important}}
+@media (prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="start">
+    <div class="intro">
+      <h1>Illustrator to CorelDRAW</h1>
+      <p>Upload .ai files and get PDFs that open in CorelDRAW looking the same.</p>
+    </div>
+    <div class="card drop empty" id="drop">
+      <div class="ask" id="idle">
+        <p id="error" class="error" role="alert" hidden></p>
+        <button class="button" id="choose" type="button">Choose .ai files</button>
+        <p class="small" id="invite">or drop them here. Up to 100 MB each.</p>
+      </div>
+      <div class="load" id="busy" hidden>
+        <header><h2 id="busyName"></h2><p class="small" id="busyCount"></p></header>
+        <div class="bar" aria-hidden="true"><span id="fill"></span></div>
+        <ol class="steps" id="steps">
+          <li><i></i><span>Upload</span><span></span></li>
+          <li><i></i><span>Repair effects for CorelDRAW</span><span></span></li>
+          <li><i></i><span>Turn text into shapes</span><span></span></li>
+          <li><i></i><span>Make previews</span><span></span></li>
+        </ol>
+        <p class="away" role="status" id="busyText"></p>
+        <button class="link" id="cancel" type="button">Cancel</button>
+      </div>
+      <input type="file" id="file" accept=".ai,.pdf" multiple hidden>
+    </div>
+    <ul class="facts">
+      <li>Text becomes shapes, so fonts can't change</li>
+      <li>CMYK and plain spot colours are kept</li>
+      <li>Uploads are not saved, and results are deleted after 1 hour</li>
+    </ul>
+  </section>
+
+  <section id="done" hidden>
+    <div class="head">
+      <div><h1 id="title" tabindex="-1"></h1><p class="small" id="summary"></p></div>
+      <button class="button" id="zip" type="button" hidden>Download all (ZIP)</button>
+      <button class="button plain" id="again" type="button">Convert more files</button>
+    </div>
+    <p class="error" id="saveError" role="alert" style="margin-bottom:16px" hidden></p>
+    <ul class="card files" id="files" aria-label="Files" hidden></ul>
+    <div class="grid">
+      <div class="card">
+        <div class="modes" id="modes" role="group" aria-label="Preview">
+          <button type="button" value="converted">Converted</button><button type="button" value="original">Original</button><button type="button" value="compare">Compare</button>
+        </div>
+        <figure class="view" id="view">
+          <div class="stage" id="stage" style="--cut:50%">
+            <img id="after" alt=""><img id="before" alt="">
+            <button class="open" id="open" type="button" aria-label="Show this page larger"></button>
+            <input type="range" id="slide" min="0" max="100" step="1" value="50" aria-label="Slide between original and converted"><span class="cut" id="cut"></span>
+            <span class="tag" id="tagBefore" style="left:8px">Original</span><span class="tag" id="tagAfter" style="right:8px">Converted</span>
+          </div>
+          <figcaption class="small" id="caption" role="status"></figcaption>
+        </figure>
+        <div class="strip" id="strip">
+          <button class="arrow back" id="back" type="button" aria-label="Slide pages left" tabindex="-1"></button>
+          <ul class="thumbs" id="pages" aria-label="Pages"></ul>
+          <button class="arrow on" id="on" type="button" aria-label="Slide pages right" tabindex="-1"></button>
+        </div>
+      </div>
+      <div class="card get">
+        <div><h2>For printing</h2><p class="small" id="shapesText"></p><button class="button" id="shapes" type="button"></button><button class="button plain" id="cdr" type="button" hidden>Make .cdr file</button><p class="small" id="cdrText" role="status" hidden></p></div>
+        <div><h2>For editing text</h2><p class="small" id="fonts"></p><button class="button plain" id="editable" type="button"></button></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>Check before printing</h2><ul class="notes" id="notes"></ul></div>
+      <div class="card"><h2>In CorelDRAW</h2>
+        <ol class="how"><li>Choose File &gt; Open and pick the PDF. Import puts every page on top of each other.</li><li>For the editable PDF, choose to import text as Text.</li><li>Compare it with the original here.</li><li>Use File &gt; Save As to save it as .cdr.</li></ol></div>
+    </div>
+  </section>
+</main>
+<dialog id="large" aria-label="Page, larger"><div class="pan" id="pan"><img id="largeImage" alt=""></div><button class="button plain" id="close" type="button">Close</button></dialog>
+<script src="config.js"></script>
+<script>
+const API = (window.CONVERTER_URL || ".").replace(/\/*$/, "/"), KEY = window.CONVERTER_KEY ? {"x-api-key": window.CONVERTER_KEY} : {};
+const $ = id => document.getElementById(id);
+const mb = n => n < 1e6 ? Math.ceil(n / 1e3) + "\u00a0KB" : (n / 1e6).toFixed(1) + "\u00a0MB";
+const many = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
+const size = ([w, h]) => Math.max(w, h) >= 1000
+  ? `${(w / 304.8).toFixed(1)} × ${(h / 304.8).toFixed(1)} ft` : `${w} × ${h} mm`;
+const UNREACHABLE = "Can't reach the converter. Check your internet connection, then try again.";
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let working = false, stop = null, results = [], shown = null, pageNumber = 0, mode = "converted";
+
+// A phone can't drop files, and some Android pickers grey out .ai files when asked for that type.
+if (matchMedia("(hover: none), (pointer: coarse)").matches || navigator.maxTouchPoints > 1 && innerWidth < 860) {
+  $("invite").textContent = "Up to 100 MB each."; $("file").removeAttribute("accept");
+}
+
+/* ---------- converting ---------- */
+
+// Each step's share of the bar.
+const STEPS = {upload: [0, 0, .15], wait: [1, .15, .2], repair: [1, .2, .6], text: [2, .6, .85], preview: [3, .85, 1]};
+let filled = 0, last = [], begun = 0;
+
+function progress(step, done, pages) {
+  const [row, from, to] = STEPS[step];
+  // Pages can be checked again after a repair. Each round takes part of the bar that is left,
+  // and a page that takes long still creeps on, so the bar always moves and never goes back.
+  if (step !== last[0]) begun = from;
+  else if (done < last[1]) begun = filled;
+  last = [step, done];
+  const share = step === "repair" || step === "text" ? .6 : 1;
+  filled = Math.max(filled, begun + (to - begun) * share * (pages ? done / pages : 0));
+  if (step !== "upload") filled += Math.max(0, from + (to - from) * .95 - filled) * .03;
+  $("fill").style.transform = `scaleX(${filled})`;
+  [...$("steps").children].forEach((li, n) => {
+    li.className = n < row ? "past" : n === row ? "now" : "";
+    li.lastElementChild.textContent = n !== row ? "" : step === "upload" ? `${Math.round(100 * done / pages)}%`
+      : step === "wait" ? "Starting" : pages > 1 ? `Page ${Math.min(done + 1, pages)} of ${pages}` : "";
+  });
+  const text = $("steps").children[row].children[1].textContent;
+  if ($("busyText").textContent !== text) $("busyText").textContent = text;
+}
+
+// What went wrong, in words for the person converting. The converter and the gateway answer differently.
+function problem(status, body) {
+  if (status === 413) return "This file is too big to upload. Save it without linked pictures embedded, or one artboard at a time.";
+  if (status === 401 || status === 403) return "This website can't use the converter right now. Tell the person who runs it.";
+  return body?.detail || (status === 429 ? "The converter is busy. Try again in a minute." : "The converter stopped working. Try again.");
+}
+
+const call = (path, options = {}) => fetch(API + path, {...options, headers: {...options.headers, ...KEY}});
+
+function convertOne(file) {
+  return new Promise((resolve, reject) => {
+    if (file.size > 100 * 1024 * 1024) return reject(new Error("This file is over 100 MB. Choose a smaller file."));
+    const request = new XMLHttpRequest();       // fetch can't report upload progress
+    let news = {step: "wait", done: 0, pages: 0}, read = 0, latest = null, timer;
+    filled = 0; last = []; progress("upload", 0, 1);
+    request.open("POST", API + "jobs");
+    request.setRequestHeader("Content-Type", "application/octet-stream");
+    for (const name in KEY) request.setRequestHeader(name, KEY[name]);
+    request.upload.onprogress = e => { if (e.lengthComputable) progress("upload", e.loaded, e.total); };
+    request.upload.onload = () => { timer = setInterval(() => progress(news.step, news.done, news.pages), 500); };
+    // The answer comes as lines: news while it works, then the result.
+    const lines = () => {
+      const text = request.responseText;
+      for (let end; (end = text.indexOf("\n", read)) >= 0; read = end + 1) {
+        try { latest = JSON.parse(text.slice(read, end)); } catch { continue; }
+        if (latest.step) news = latest;
+      }
+    };
+    request.onprogress = () => { if (request.status === 200) lines(); };
+    request.onloadend = () => clearInterval(timer);
+    request.onload = () => {
+      if (request.status !== 200) {
+        let body = {};
+        try { body = JSON.parse(request.responseText); } catch {}
+        return reject(new Error(problem(request.status, body)));
+      }
+      lines();
+      if (latest?.result) resolve({...latest.result, name: file.name.replace(/\.[^.]*$/, "") || "artwork"});
+      else reject(new Error(latest?.error || problem(0)));
+    };
+    request.onerror = () => reject(new Error(UNREACHABLE));
+    request.onabort = () => reject(null);
+    stop = () => request.abort();
+    request.send(file);
+  });
+}
+
+async function send(list) {
+  const files = [...list].slice(0, 40);
+  if (!files.length || working) return;
+  working = true; results = [];
+  $("error").hidden = true; $("idle").hidden = true; $("busy").hidden = false; $("drop").classList.remove("empty");
+  $("cancel").focus({preventScroll: true});
+  for (const [n, file] of files.entries()) {
+    $("busyName").textContent = file.name;
+    $("busyCount").textContent = files.length > 1 ? `File ${n + 1} of ${files.length}` : mb(file.size);
+    try { results.push(await convertOne(file)); }
+    catch (error) {
+      if (!error) break;                        // cancelled
+      results.push({name: file.name, error: error.message});
+      if (error.message === UNREACHABLE) break;
+    }
+  }
+  working = false;
+  const good = results.filter(r => !r.error);
+  if (good.length) return showAll(good[0]);
+  restart();
+  if (results.length) {
+    $("error").textContent = results.length === 1 ? results[0].error : results.map(r => `${r.name}: ${r.error}`).join("\n");
+    $("error").hidden = false;
+  }
+}
+
+function restart() {
+  $("done").hidden = true; $("start").hidden = false; $("busy").hidden = true; $("idle").hidden = false;
+  $("drop").classList.add("empty"); $("error").hidden = true; scrollTo(0, 0); $("choose").focus();
+}
+
+/* ---------- results ---------- */
+
+function make(tag, className, ...inside) {
+  const element = document.createElement(tag);
+  element.className = className; element.append(...inside);
+  return element;
+}
+
+function showAll(first) {
+  const several = results.length > 1, good = results.filter(r => !r.error).length;
+  $("files").hidden = !several; $("zip").hidden = good < 2; $("saveError").hidden = true;
+  $("files").replaceChildren(...(several ? results : []).map(r => {
+    const row = document.createElement(r.error ? "div" : "button"), text = make("span", "", make("strong", "", r.name));
+    if (r.error) { row.append(make("i", "")); text.append(make("span", "small error", r.error)); }
+    else {
+      const img = new Image(), checks = r.warnings.length;
+      img.src = r.pages[0].converted; img.alt = ""; row.append(img);
+      row.type = "button"; row.onclick = () => show(r); r.row = row;
+      text.append(make("span", "small", `${many(r.pages.length, "page")}, ${checks ? many(checks, "thing") + " to check" : "nothing to check"}`));
+    }
+    row.append(text);
+    return make("li", "", row);
+  }));
+  $("start").hidden = true; $("done").hidden = false; scrollTo(0, 0);
+  show(first); $("title").focus();
+}
+
+function show(r) {
+  shown = r;
+  for (const other of results) other.row?.setAttribute("aria-current", other === r);
+  const {letters, spots, fonts} = r.info;
+  $("title").textContent = r.name;
+  $("summary").textContent = [`${many(r.pages.length, "page")}.`, letters ? `${many(letters, "letter")} turned into shapes.` : "",
+    spots.length ? `Spot colours: ${spots.join(", ")}.` : ""].filter(Boolean).join(" ");
+  $("strip").hidden = r.pages.length < 2;
+  $("pages").replaceChildren(...r.pages.map((page, i) => {
+    const button = make("button", ""), img = new Image();
+    img.src = page.converted; img.alt = ""; img.onload = edges;
+    button.type = "button"; button.setAttribute("aria-label", `Show page ${i + 1}`);
+    button.append(img, `${i + 1}`); button.onclick = () => pick(i);
+    return make("li", "", button);
+  }));
+  mode = "converted"; pick(0);
+  $("shapes").textContent = `Download PDF (${mb(r.sizes.shapes)})`;
+  $("editable").textContent = `Download editable PDF (${mb(r.sizes.editable)})`;
+  $("cdr").hidden = !r.cdr; $("cdr").disabled = false; $("cdrText").hidden = true;
+  $("fonts").textContent = !fonts.length ? "This file has no text that can be edited."
+    : `Install these fonts first, or CorelDRAW may swap them: ${fonts.join(", ")}. Telugu, Hindi and similar text stays as shapes.`;
+  $("shapesText").textContent = r.warnings.some(w => w.level === "fix")
+    ? "Some things could not be converted and may change in CorelDRAW. See the fixes below."
+    : "Text is shapes, so it looks the same on any computer. It can't be retyped.";
+  const notes = r.warnings.length ? r.warnings : [{level: "ok", title: "No problems found", detail: "Still compare it with the original before printing."}];
+  $("notes").replaceChildren(...notes.map(n => {
+    const found = n.title.match(/^Pages? ([\d, ]+): (.+)$/);
+    const name = found ? found[2][0].toUpperCase() + found[2].slice(1) : n.title;
+    const li = make("li", n.level, make("strong", "", (n.level === "fix" ? "Fix: " : "") + name), make("span", "", n.detail));
+    if (found && r.pages.length > 1) li.append(jump(found[1].split(",").map(Number)));
+    return li;
+  }));
+}
+
+function pick(i) {
+  if (!shown.pages[i]) return;
+  const total = shown.pages.length;
+  pageNumber = i;
+  $("caption").textContent = (total > 1 ? `Page ${i + 1} of ${total}, ` : "") + size(shown.pages[i].mm);
+  [...$("pages").children].forEach((li, n) => li.firstChild.setAttribute("aria-current", n === i));
+  const strip = $("pages"), thumb = strip.children[i];
+  strip.scrollTo({left: thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2, behavior: calm ? "auto" : "smooth"});
+  draw(); edges();
+}
+
+function draw() {
+  const page = shown.pages[pageNumber], both = mode === "compare";
+  $("after").src = mode === "original" ? page.original : page.converted;
+  $("after").alt = `Page ${pageNumber + 1}, ${mode === "original" ? "original" : "converted"}`;
+  $("before").src = page.original;
+  for (const id of ["before", "slide", "cut", "tagBefore", "tagAfter"]) $(id).hidden = !both;
+  $("open").hidden = both;
+  for (const button of $("modes").children) button.setAttribute("aria-pressed", button.value === mode);
+  cut(50);
+}
+
+function cut(value) { $("slide").value = value; $("stage").style.setProperty("--cut", `${value}%`); }
+
+function jump(numbers) {
+  const all = numbers.map(n => {
+    const button = make("button", "", `${n}`);
+    button.type = "button"; button.setAttribute("aria-label", `Show page ${n}`);
+    button.onclick = () => { pick(n - 1); $("view").scrollIntoView({block: "center"}); };
+    return button;
+  });
+  const row = make("div", "jump", numbers.length > 1 ? "Pages" : "Page", ...all.slice(0, 12));
+  if (all.length > 12) {
+    const more = make("button", "", `Show ${all.length - 12} more`);
+    more.type = "button";
+    more.onclick = () => { more.replaceWith(...all.slice(12)); all[12].focus(); };
+    row.append(more);
+  }
+  return row;
+}
+
+/* ---------- sliding ---------- */
+
+// Show an arrow and a fade only on the side that has more pages.
+function edges() {
+  const strip = $("pages"), rest = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
+  $("strip").classList.toggle("left", strip.scrollLeft > 4); $("strip").classList.toggle("right", rest > 4);
+}
+$("pages").onscroll = edges; addEventListener("resize", edges);
+const slideBy = way => $("pages").scrollBy({left: way * $("pages").clientWidth * .8, behavior: calm ? "auto" : "smooth"});
+$("back").onclick = () => slideBy(-1); $("on").onclick = () => slideBy(1);
+$("pages").addEventListener("wheel", e => {             // the wheel slides pages until the end, then the site
+  const strip = $("pages"), move = e.deltaX || e.deltaY, room = strip.scrollWidth - strip.clientWidth;
+  if (move < 0 ? strip.scrollLeft > 1 : strip.scrollLeft < room - 1) { e.preventDefault(); strip.scrollLeft += move; }
+}, {passive: false});
+
+// Drag with the mouse. A finger already does this by itself.
+function draggable(box) {
+  let from = null, moved = false;
+  box.addEventListener("pointerdown", e => { moved = false; if (e.pointerType === "mouse" && !e.button) from = [e.clientX, e.clientY, box.scrollLeft, box.scrollTop]; });
+  addEventListener("pointermove", e => {
+    if (!from) return;
+    if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 5) moved = true;
+    if (moved) box.scrollTo(from[2] + from[0] - e.clientX, from[3] + from[1] - e.clientY);
+  });
+  addEventListener("pointerup", () => { from = null; });
+  box.addEventListener("dragstart", e => e.preventDefault());
+  box.addEventListener("click", e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+}
+draggable($("pages")); draggable($("pan"));
+
+// Swipe the big picture for the next or previous page.
+let swipe = null, swiped = false;
+$("stage").addEventListener("pointerdown", e => { swiped = false; swipe = mode === "compare" ? null : [e.clientX, e.clientY]; });
+$("stage").addEventListener("pointerup", e => {
+  if (!swipe) return;
+  const x = e.clientX - swipe[0], y = e.clientY - swipe[1];
+  swipe = null;
+  if (Math.abs(x) > 40 && Math.abs(x) > 2 * Math.abs(y)) { swiped = true; pick(pageNumber - Math.sign(x)); }
+});
+addEventListener("keydown", e => {
+  if ($("done").hidden || $("large").open || e.target.matches?.("input") || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); pick(pageNumber + (e.key === "ArrowRight" ? 1 : -1)); }
+});
+
+for (const button of $("modes").children) button.onclick = () => { mode = button.value; draw(); };
+$("slide").oninput = e => cut(e.target.value);
+$("open").onclick = () => {
+  if (swiped) return;
+  $("largeImage").src = $("after").src; $("largeImage").alt = $("after").alt; $("large").showModal();
+  $("pan").scrollTo(($("pan").scrollWidth - $("pan").clientWidth) / 2, 0);
+};
+$("close").onclick = () => $("large").close();
+
+/* ---------- downloads ---------- */
+
+async function save(button, path, name, options) {
+  $("saveError").hidden = true; button.disabled = true;
+  try {
+    const response = await call(path, options);
+    if (!response.ok) throw new Error(problem(response.status, await response.json().catch(() => ({}))));
+    const link = document.createElement("a"), blob = URL.createObjectURL(await response.blob());
+    link.href = blob; link.download = name; link.click();
+    setTimeout(() => URL.revokeObjectURL(blob), 60000);
+    return "";
+  } catch (error) {
+    return error instanceof TypeError ? UNREACHABLE : error.message;
+  } finally { button.disabled = false; }
+}
+const tell = problem => { if (problem) { $("saveError").textContent = problem; $("saveError").hidden = false; $("saveError").scrollIntoView({block: "center"}); } };
+for (const kind of ["shapes", "editable"])
+  $(kind).onclick = async () => tell(await save($(kind), `files/${shown.id}/${kind}`, `${shown.name}-${kind}.pdf`));
+$("zip").onclick = async () => tell(await save($("zip"), "zip", "CorelDRAW files.zip", {
+  method: "POST", headers: {"Content-Type": "application/json"},
+  body: JSON.stringify({files: results.filter(r => r.id).map(r => ({id: r.id, name: r.name}))})}));
+$("cdr").onclick = async () => {
+  const r = shown, text = $("cdrText");
+  text.hidden = false; text.classList.remove("error");
+  text.textContent = "CorelDRAW is making the file. This can take a minute.";
+  const problem = await save($("cdr"), `files/${r.id}/cdr`, `${r.name}.cdr`, {method: "POST"});
+  if (shown !== r) return;
+  text.classList.toggle("error", !!problem);
+  text.textContent = problem || "The .cdr file is in your downloads.";
+};
+
+$("choose").onclick = () => $("file").click();
+$("file").onchange = e => { const files = [...e.target.files]; e.target.value = ""; send(files); };
+$("cancel").onclick = () => stop?.();
+$("again").onclick = restart;
+addEventListener("dragover", e => { e.preventDefault(); if (!working) $("drop").classList.add("over"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
+addEventListener("drop", e => { e.preventDefault(); $("drop").classList.remove("over"); if (!$("start").hidden) send(e.dataTransfer.files); });
+</script>
+</body>
+</html>
