@@ -15,6 +15,12 @@ if (!/^https:\/\//.test(url)) {
   console.error("CONVERTER_URL must start with https:// but it is: " + url);
   process.exit(1);
 }
+const ids = [...fs.readFileSync("index.html", "utf8").matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+const twice = ids.filter((id, n) => ids.indexOf(id) !== n);
+if (twice.length) {        // a click on one would also work the other
+  console.error("index.html uses the same id twice: " + twice.join(", "));
+  process.exit(1);
+}
 fs.mkdirSync("dist", {recursive: true});
 fs.copyFileSync("index.html", "dist/index.html");
 fs.writeFileSync("dist/config.js", `window.CONVERTER_URL = ${JSON.stringify(url)};\nwindow.CONVERTER_LOCKED = true;\n`);
